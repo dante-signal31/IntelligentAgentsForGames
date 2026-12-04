@@ -106,6 +106,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2027878817541019284, guid: 62b439c198e11f246b5f778fdb7f37b7, type: 3}
+      propertyPath: maximumSpeed
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2027878817541019284, guid: 62b439c198e11f246b5f778fdb7f37b7, type: 3}
       propertyPath: steeringBehavior
       value: 
       objectReference: {fileID: 746388753777237121}
@@ -204,7 +208,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5345269342097734301, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
       propertyPath: weightedBehaviors.Array.data[3].weight
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 5345269342097734301, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
       propertyPath: weightedBehaviors.Array.data[0].debugColor.a
@@ -315,13 +319,13 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8212948535143263125, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7524912443635971553}
-    - targetCorrespondingSourceObject: {fileID: 8212948535143263125, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 4688918521496202065}
     - targetCorrespondingSourceObject: {fileID: 8212948535143263125, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 46805463945509967}
+    - targetCorrespondingSourceObject: {fileID: 8212948535143263125, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7524912443635971553}
     - targetCorrespondingSourceObject: {fileID: 8212948535143263125, guid: e4572bccc45f00e4db42bc3116b2cfbc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4275033155729760607}

@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using SteeringBehaviors;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 
-namespace SteeringBehaviors
+namespace Groups
 {
 /// <summary>
 /// <p>Component to create a flocking swarm automatically.</p>
@@ -42,14 +43,9 @@ public class FlockingSwarmGenerator : MonoBehaviour, IGizmos
     [SerializeField] private bool randomizeBoidRotation = true;
 
     [Header("BOID GENERAL CONFIGURATION:")]
-    
-    /// <summary>
-    /// The radius used to define the personal space around each boid in the swarm.
-    /// This value represents the minimum distance other boids must maintain
-    /// to avoid overlap.
-    /// </summary>
     [Tooltip("The radius used to define the personal space around each boid in the " +
-             "swarm.")]
+             "swarm. This value represents the minimum distance other boids must " +
+             "maintain to avoid overlap.")]
     [SerializeField] private float boidRadius = 0.55f;
 
     [Tooltip("Defines the color of the boid agents in the flocking swarm.")]
@@ -100,7 +96,6 @@ public class FlockingSwarmGenerator : MonoBehaviour, IGizmos
     [SerializeField] private float boidSeparationDecayCoefficient = 2f;
 
     [Header("BOID COHESION CONFIGURATION")]
-    
     /// <summary>
     /// <p>The distance within which boid agents begin to slow down as they approach
     /// the cohesion point in the flocking behavior. This value influences the
@@ -155,31 +150,11 @@ public class FlockingSwarmGenerator : MonoBehaviour, IGizmos
     }
 
     
-    private bool boidsCreated;
+    private bool _boidsCreated;
 
     private void Start()
     {
         CreateBoids();
-    }
-
-    /// <summary>
-    /// <p>Whether this point is free from obstacles to be a valid placement point.</p>
-    ///
-    /// <p><b>WARNING:</b> If you are using a Composite Collider 2D to make the obstacles,
-    /// remember to set its Geometry Type to "Polygons" or this method may
-    /// malfunction. In case it would be set to "Outlines" the method would
-    /// return wrongly true if the projected circle fits inside the obstacle without
-    /// touching any of its sides.</p>
-    /// </summary>
-    /// <param name="candidatePoint">Position to check</param>
-    /// <returns>True if position is free from obstacles, false otherwise</returns>
-    private bool IsCleanPoint(Vector2 candidatePoint)
-    {
-        Collider2D detectedCollider = Physics2D.OverlapCircle(
-            candidatePoint,
-            boidRadius,
-            obstaclesForGenerationLayers);
-        return detectedCollider == null;
     }
     
     /// <summary>
@@ -226,6 +201,26 @@ public class FlockingSwarmGenerator : MonoBehaviour, IGizmos
             return (true, randomGlobalPosition);
         }
         return (false, Vector2.zero);
+    }
+    
+    /// <summary>
+    /// <p>Whether this point is free from obstacles to be a valid placement point.</p>
+    ///
+    /// <p><b>WARNING:</b> If you are using a Composite Collider 2D to make the obstacles,
+    /// remember to set its Geometry Type to "Polygons" or this method may
+    /// malfunction. In case it would be set to "Outlines" the method would
+    /// return wrongly true if the projected circle fits inside the obstacle without
+    /// touching any of its sides.</p>
+    /// </summary>
+    /// <param name="candidatePoint">Position to check</param>
+    /// <returns>True if position is free from obstacles, false otherwise</returns>
+    private bool IsCleanPoint(Vector2 candidatePoint)
+    {
+        Collider2D detectedCollider = Physics2D.OverlapCircle(
+            candidatePoint,
+            boidRadius,
+            obstaclesForGenerationLayers);
+        return detectedCollider == null;
     }
     
     /// <summary>
@@ -277,7 +272,7 @@ public class FlockingSwarmGenerator : MonoBehaviour, IGizmos
             
             // An important caveat here is that SeeKSteeringBehavior game object should
             // be before in the hierarchy (up-to-down) than CohesionSteeringBehavior or
-            // WanderSteeringBehavior. Otherwise their respective SeekSteeringBehavior
+            // WanderSteeringBehavior. Otherwise, their respective SeekSteeringBehavior
             // will be found before the standalone SeekSteeringBehavior.
             SeekSteeringBehavior seekBehavior = 
                 boid.GetComponentInChildren<SeekSteeringBehavior>();

@@ -77,20 +77,24 @@ public class SeparationSteeringBehavior: SteeringBehavior
     private const float StopAcceleration = float.Epsilon;
 
     private Vector2 _currentVelocity;
+    
     private float GetLinearSeparationStrength(
         float maximumAcceleration,
         float currentDistance, 
         float threshold)
     {
-        return maximumAcceleration * (threshold - currentDistance) / threshold;    
+        return Mathf.Max(
+            maximumAcceleration * (threshold - currentDistance) / threshold, 
+            0);    
     }
 
     private float GetInverseSquareLawSeparationStrength(
         float maximumAcceleration,
         float currentDistance,
-        float k)
+        float k,
+        float threshold)
     {
-        float normalizedDistance = currentDistance / SeparationThreshold;
+        float normalizedDistance = currentDistance / threshold;
         return Mathf.Min(k / Mathf.Pow(normalizedDistance, 2f), maximumAcceleration);    
     }
 
@@ -121,7 +125,8 @@ public class SeparationSteeringBehavior: SteeringBehavior
                         GetInverseSquareLawSeparationStrength(
                             args.MaximumAcceleration,
                             distanceToTarget,
-                            DecayCoefficient),
+                            DecayCoefficient,
+                            SeparationThreshold),
                     _ => throw new ArgumentOutOfRangeException(),
                 };
                 Vector2 toTargetDirection = toTarget.normalized;
@@ -135,8 +140,14 @@ public class SeparationSteeringBehavior: SteeringBehavior
         // that repulsion acceleration is near zero. So, in that case we return a zero
         // velocity.
         Vector2 newVelocity = repulsion.magnitude > StopAcceleration? 
-            args.CurrentVelocity + repulsion * args.DeltaTime:
+            args.CurrentVelocity + 
+            repulsion.normalized * (
+                Mathf.Min(args.MaximumAcceleration, repulsion.magnitude) 
+                * args.DeltaTime):
             Vector2.zero;
+        
+        if (newVelocity.magnitude > args.MaximumSpeed)
+            newVelocity = newVelocity.normalized * args.MaximumSpeed;
 
         _currentVelocity = newVelocity;
         return new SteeringOutput(newVelocity);
