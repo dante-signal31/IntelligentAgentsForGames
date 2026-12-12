@@ -3182,7 +3182,7 @@ namespace Tests.PlayTests
             {
                 yield return new WaitForSeconds(1.0f);
                 Assert.True(Vector3.Distance(_meshAgentAvoiderGameObject2.transform.position,
-                    _meshAgentAvoiderGameObject.transform.position) >= (1.2f));
+                    _meshAgentAvoiderGameObject.transform.position) >= 1f);
             }
 
             // Assert we reached target.

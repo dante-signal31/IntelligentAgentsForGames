@@ -114,49 +114,6 @@ public class FormationTacticalMovementManager : MonoBehaviour, IGizmos
         _waitingForDetectionCooldownTimeout = false;
     }
     
-    /// <summary>
-    /// Redirects a specific agent to a designated hiding point. Updates the agent's
-    /// target position and assigns the provided hiding point as its new target for
-    /// tactical movement.
-    /// </summary>
-    /// <param name="agentIndex">
-    /// The index of the agent within the formation that is being redirected to the
-    /// hiding point.
-    /// </param>
-    /// <param name="hidingPoint">
-    /// The global position of the hiding point to which the agent will be redirected.
-    /// </param>
-    private void RedirectAgentToHidingPoint(int agentIndex, Vector2 hidingPoint)
-    {
-        ITargeter agentTargeter = 
-            _formationMembers.Members[agentIndex].GetComponentInChildren<ITargeter>();
-        _formationNodesHidingPointTargets[agentIndex].transform.position = hidingPoint;
-        agentTargeter.Target = _formationNodesHidingPointTargets[agentIndex];
-    }
-
-    /// <summary>
-    /// Redirects the specified agents to target the formation ushers. Each agent is
-    /// assigned to the corresponding usher in the formation based on their index. This
-    /// method ensures agents without suitable hiding points are redirected towards the
-    /// ushers.
-    /// </summary>
-    /// <param name="agentsToRedirect">
-    /// A set of agent indices representing the agents to be redirected to the formation
-    /// ushers.
-    /// </param>
-    private void RedirectAgentsToUshers(HashSet<int> agentsToRedirect)
-    {
-        foreach (int agentIndex in agentsToRedirect)
-        {
-            ITargeter agentTargeter = 
-                _formationMembers.Members[agentIndex].GetComponentInChildren<ITargeter>();
-            if (agentTargeter != null)
-            {
-                agentTargeter.Target = _formationUshers.Members[agentIndex];
-            }
-        }
-    }
-
     private void Start()
     {
         _targeter = (ITargeter) iTargeterBehavior;
@@ -166,6 +123,48 @@ public class FormationTacticalMovementManager : MonoBehaviour, IGizmos
         Courtyard currentLevel = FindAnyObjectByType<Courtyard>();
         hidingPointsDetector.ObstaclesPositions = currentLevel.ObstaclePositions;
         _currentTarget = _targeter.Target;
+    }
+    
+    private void FixedUpdate()
+    {
+        if (_targeter.Target != CurrentTarget) CurrentTarget = _targeter.Target;
+
+        if (!_formationNodesHidingPointTargetsInitialized)
+        {
+            // This cannot be done in Start() because formationMembers.MemberPositions
+            // is not yet ready.
+            InitNodesHidingPointTargets();
+            _formationNodesHidingPointTargetsInitialized = true;            
+        }
+        
+        // Our calculations are a heavy load. So, we'd better not do it every frame. 
+        if (_waitingForDetectionCooldownTimeout && !_currentTargetChanged) return;
+        _currentTargetChanged = false;
+        
+        _availableHidingPoints = hidingPointsDetector.HidingPoints.ToArray();
+        HashSet<int> agentsWithHidingPoints = AssignSuitableHidingPointsToAgents();
+        HashSet<int> agentsWithNoHidingPoints = 
+            Enumerable.Range(0, _formationMembers.Members.Count)
+                .Except(agentsWithHidingPoints)
+                .ToHashSet();
+        RedirectAgentsToUshers(agentsWithNoHidingPoints);
+        
+        StartDetectionCooldownTimer();
+    }
+    
+    /// <summary>
+    /// Initializes the hiding point targets for each node in the formation. Creates a new
+    /// GameObject for each member in the formation to serve as the initial hiding point
+    /// target placeholder. This method is called once when the formation nodes are not
+    /// yet initialized.
+    /// </summary>
+    private void InitNodesHidingPointTargets()
+    {
+        _formationNodesHidingPointTargets = new GameObject[_formationMembers.MemberPositions.Count];
+        for (int i = 0; i < _formationNodesHidingPointTargets.Length; i++)
+        {
+            _formationNodesHidingPointTargets[i] = new GameObject();
+        }
     }
     
     /// <summary>
@@ -215,47 +214,48 @@ public class FormationTacticalMovementManager : MonoBehaviour, IGizmos
         }
         return agentsWithSuitableHidingPoints;
     }
-
+    
     /// <summary>
-    /// Initializes the hiding point targets for each node in the formation. Creates a new
-    /// GameObject for each member in the formation to serve as the initial hiding point
-    /// target placeholder. This method is called once when the formation nodes are not
-    /// yet initialized.
+    /// Redirects the specified agents to target the formation ushers. Each agent is
+    /// assigned to the corresponding usher in the formation based on their index. This
+    /// method ensures agents without suitable hiding points are redirected towards the
+    /// ushers.
     /// </summary>
-    private void InitNodesHidingPointTargets()
+    /// <param name="agentsToRedirect">
+    /// A set of agent indices representing the agents to be redirected to the formation
+    /// ushers.
+    /// </param>
+    private void RedirectAgentsToUshers(HashSet<int> agentsToRedirect)
     {
-        _formationNodesHidingPointTargets = new GameObject[_formationMembers.MemberPositions.Count];
-        for (int i = 0; i < _formationNodesHidingPointTargets.Length; i++)
+        foreach (int agentIndex in agentsToRedirect)
         {
-            _formationNodesHidingPointTargets[i] = new GameObject();
+            ITargeter agentTargeter = 
+                _formationMembers.Members[agentIndex].GetComponentInChildren<ITargeter>();
+            if (agentTargeter != null)
+            {
+                agentTargeter.Target = _formationUshers.Members[agentIndex];
+            }
         }
     }
-
-    private void FixedUpdate()
+    
+    /// <summary>
+    /// Redirects a specific agent to a designated hiding point. Updates the agent's
+    /// target position and assigns the provided hiding point as its new target for
+    /// tactical movement.
+    /// </summary>
+    /// <param name="agentIndex">
+    /// The index of the agent within the formation that is being redirected to the
+    /// hiding point.
+    /// </param>
+    /// <param name="hidingPoint">
+    /// The global position of the hiding point to which the agent will be redirected.
+    /// </param>
+    private void RedirectAgentToHidingPoint(int agentIndex, Vector2 hidingPoint)
     {
-        if (_targeter.Target != CurrentTarget) CurrentTarget = _targeter.Target;
-
-        if (!_formationNodesHidingPointTargetsInitialized)
-        {
-            // This cannot be done in Start() because formationMembers.MemberPosition
-            // is not yet ready.
-            InitNodesHidingPointTargets();
-            _formationNodesHidingPointTargetsInitialized = true;            
-        }
-        
-        // Our calculations are a heavy load. So, we'd better not do it every frame. 
-        if (_waitingForDetectionCooldownTimeout && !_currentTargetChanged) return;
-        _currentTargetChanged = false;
-        
-        _availableHidingPoints = hidingPointsDetector.HidingPoints.ToArray();
-        HashSet<int> agentsWithHidingPoints = AssignSuitableHidingPointsToAgents();
-        HashSet<int> agentsWithNoHidingPoints = 
-            Enumerable.Range(0, _formationMembers.Members.Count)
-                .Except(agentsWithHidingPoints)
-                .ToHashSet();
-        RedirectAgentsToUshers(agentsWithNoHidingPoints);
-        
-        StartDetectionCooldownTimer();
+        ITargeter agentTargeter = 
+            _formationMembers.Members[agentIndex].GetComponentInChildren<ITargeter>();
+        _formationNodesHidingPointTargets[agentIndex].transform.position = hidingPoint;
+        agentTargeter.Target = _formationNodesHidingPointTargets[agentIndex];
     }
     
 #if UNITY_EDITOR

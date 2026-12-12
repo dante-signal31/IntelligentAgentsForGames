@@ -30,12 +30,18 @@ public class FixedFormation : MonoBehaviour, IFormation
     [FormerlySerializedAs("formationPattern")]
     [SerializeField] private GroupPattern groupPattern;
 
-    private List<Vector2> memberPositions;
+    private List<Vector2> _memberPositions;
 
     public List<GameObject> Members { get; } = new();
 
     public List<Vector2> MemberPositions => new(GroupPattern.positions.Offsets);
 
+    public float MemberRadius
+    {
+        get => memberRadius;
+        set => memberRadius = value;
+    }
+    
     /// <summary>
     /// Gets or sets the formation pattern that specifies the positional arrangement of
     /// formation members. This value is critical for defining how members are spatially
@@ -76,12 +82,6 @@ public class FixedFormation : MonoBehaviour, IFormation
         }
         Members.Clear();
         GenerateMembers();
-    }
-
-    public float MemberRadius
-    {
-        get => memberRadius;
-        set => memberRadius = value;
     }
 
     private void Awake()

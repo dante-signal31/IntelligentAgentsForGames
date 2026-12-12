@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using PropertyAttribute;
 using UnityEngine;
 
 namespace Groups
@@ -18,12 +19,13 @@ public class TwoLevelFormation : MonoBehaviour, IFormation
     
     [Header("CONFIGURATION:")]
     [Tooltip("Prefab to instantiate for each member. ¡It must have an ITargeter " +
-             "SteeringBehavior!")]
+             "SteeringBehavior child component!")]
     [SerializeField] private GameObject memberPrefab;
     
     [Header("WIRING:")]
     [Tooltip("Formation to generate ushers. It must have an IFormation compliant " +
              "script.")]
+    [InterfaceCompliant(typeof(IFormation))]
     [SerializeField] private MonoBehaviour usherFormation;
     
     public List<GameObject> Members { get; } = new();
@@ -35,6 +37,25 @@ public class TwoLevelFormation : MonoBehaviour, IFormation
     private IFormation _usherFormation;
     private bool _membersGenerated;
     private bool _membersUpdated;
+    
+    private void OnEnable()
+    {
+        foreach (GameObject member in Members) member.SetActive(true);
+        _usherFormation.FormationDimensionsChanged += OnFormationDimensionsChanged;
+    }
+
+    private void OnDisable()
+    {
+        foreach (GameObject member in Members) member.SetActive(false);
+        _usherFormation.FormationDimensionsChanged -= OnFormationDimensionsChanged;
+    }
+
+    private void OnFormationDimensionsChanged(
+        object sender, 
+        FormationDimensionsChangedArgs e)
+    {
+        FormationDimensionsChanged?.Invoke(this, e);
+    }
 
     private void Awake()
     {
@@ -45,15 +66,7 @@ public class TwoLevelFormation : MonoBehaviour, IFormation
             Debug.LogError("No IFormation component found in children.");
         GenerateMembers();
     }
-
-    private void Start()
-    {
-        // This method cannot be called from Awake because it needs to be called after
-        // the usher formation has been generated, and that generation occurs at 
-        // FixedFormation's Awake method.
-        AssignUshersToAgents();
-    }
-
+    
     /// <summary>
     /// Create this formation's members.
     /// <remarks> Generated member are not children of this object, so they can move
@@ -75,23 +88,12 @@ public class TwoLevelFormation : MonoBehaviour, IFormation
         }
     }
 
-    private void OnEnable()
+    private void Start()
     {
-        foreach (GameObject member in Members) member.SetActive(true);
-        _usherFormation.FormationDimensionsChanged += OnFormationDimensionsChanged;
-    }
-
-    private void OnDisable()
-    {
-        foreach (GameObject member in Members) member.SetActive(false);
-        _usherFormation.FormationDimensionsChanged -= OnFormationDimensionsChanged;
-    }
-
-    private void OnFormationDimensionsChanged(
-        object sender, 
-        FormationDimensionsChangedArgs e)
-    {
-        FormationDimensionsChanged?.Invoke(this, e);
+        // This method cannot be called from Awake because it needs to be called after
+        // the usher formation has been generated, and that generation occurs at 
+        // FixedFormation's Awake method.
+        AssignUshersToAgents();
     }
     
     /// <summary>

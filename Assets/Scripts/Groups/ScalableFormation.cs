@@ -225,6 +225,49 @@ public class ScalableFormation : MonoBehaviour, IGizmos, IFormation
     }
     
     /// <summary>
+    /// Refresh formation members positions.
+    /// </summary>
+    private void UpdateFormation()
+    {
+#if UNITY_EDITOR
+        // Don't update formation if it's a persistent object (a prefab).
+        if (UnityEditor.EditorUtility.IsPersistent(gameObject)) return;
+#endif
+        CalculateMembersPositions();
+        RecenterFormation();
+        UpdateHingesPosition();
+        FormationDimensionsChanged?.Invoke(
+            this, 
+            new FormationDimensionsChangedArgs(
+                MemberPositions.ToArray(), 
+                MemberRadius));
+        // Don't generate members if we are in editor mode.
+        if (!Application.isPlaying) return;
+        ClearMembers();
+        GenerateMembers();
+    }
+    
+    /// <summary>
+    /// Distribute members evenly across the formation area, depending on the
+    /// selected distribution type.
+    /// </summary>
+    private void CalculateMembersPositions()
+    {
+        switch (Distribution)
+        {
+            case DistributionType.QuantityAndDimensionsDefined:
+                CalculateQuantityAndDimensionsDefinedFormation();
+                break;
+            case DistributionType.DensityAndQuantityDefined:
+                CalculateDensityAndQuantityDefinedFormation();
+                break;
+            case DistributionType.DensityAndDimensionsDefined:
+                CalculateDensityAndDimensionsDefinedFormation();
+                break;
+        }
+    }
+    
+    /// <summary>
     /// Repositions the formation so that its central axis is aligned with the midpoint
     /// of its horizontal dimension. This helps ensure that the formation is correctly
     /// centered relative to its agent origin.
@@ -234,6 +277,60 @@ public class ScalableFormation : MonoBehaviour, IGizmos, IFormation
         Vector2 newLocalPosition = transform.localPosition;
         newLocalPosition.x = -FormationDimensions.x / 2;
         transform.localPosition = newLocalPosition;
+    }
+    
+    /// <summary>
+    /// Removes all existing members from the formation by destroying their associated
+    /// GameObjects and clearing the member list.
+    /// </summary>
+    private void ClearMembers()
+    {
+        if (Members.Count == 0) return;
+        foreach (GameObject member in Members)
+        {
+            Destroy(member);
+        }
+        Members.Clear();
+    }
+    
+    /// <summary>
+    /// Instantiates and places members of the formation based on predefined positions.
+    /// This method iterates through all calculated position offsets and creates
+    /// individual formation members at those positions.
+    /// </summary>
+    private void GenerateMembers()
+    {
+        foreach (Vector2 positionOffset in MemberPositions)
+        {
+            GenerateMember(positionOffset);
+        }
+    }
+    
+    /// <summary>
+    /// Creates and adds a new member to the formation at the specified local position.
+    /// The instantiated member's process mode is disabled to prevent unwanted behavior,
+    /// such as automatic movement, making it appropriate for static formation positioning.
+    /// </summary>
+    /// <param name="positionOffset">The local position at which the member is placed
+    /// within the formation.</param>
+    private void GenerateMember(Vector2 positionOffset)
+    {
+        Quaternion memberRotation = Quaternion.identity;
+        
+        if (_parentAgent != null)
+        {
+            // Parent agent marks formation forward, so created members must align with
+            // _parentAgent's forward direction.
+            float angle = Vector2.SignedAngle(Vector2.up, _parentAgent.Forward);
+            memberRotation = Quaternion.Euler(0, 0, angle);
+        }
+        
+        GameObject member = Instantiate(
+            memberPrefab, 
+            transform.TransformPoint(positionOffset),
+            memberRotation);
+        member.transform.parent = transform;
+        Members.Add(member);
     }
                             
     /// <summary>
@@ -267,44 +364,6 @@ public class ScalableFormation : MonoBehaviour, IGizmos, IFormation
             .OrderByDescending(position => position.x)
             .ThenByDescending(position => position.y)
             .First();
-    }
-    
-    /// <summary>
-    /// Refresh formation members positions.
-    /// </summary>
-    private void UpdateFormation()
-    {
-        CalculateMembersPositions();
-        RecenterFormation();
-        UpdateHingesPosition();
-        FormationDimensionsChanged?.Invoke(
-            this, 
-            new FormationDimensionsChangedArgs(
-                MemberPositions.ToArray(), 
-                MemberRadius));
-        if (!Application.isPlaying) return;
-        ClearMembers();
-        GenerateMembers();
-    }
-    
-    /// <summary>
-    /// Distribute members evenly across the formation area, depending on the
-    /// selected distribution type.
-    /// </summary>
-    private void CalculateMembersPositions()
-    {
-        switch (Distribution)
-        {
-            case DistributionType.QuantityAndDimensionsDefined:
-                CalculateQuantityAndDimensionsDefinedFormation();
-                break;
-            case DistributionType.DensityAndQuantityDefined:
-                CalculateDensityAndQuantityDefinedFormation();
-                break;
-            case DistributionType.DensityAndDimensionsDefined:
-                CalculateDensityAndDimensionsDefinedFormation();
-                break;
-        }
     }
     
     /// <summary>
@@ -423,7 +482,7 @@ public class ScalableFormation : MonoBehaviour, IGizmos, IFormation
         _correctingQuantity = true;
         Quantity = Mathf.RoundToInt(columnsAmount * rowsAmount);
         
-        // Once the formation grid is defined, use it to calculate members' local
+        // Once formation grid is defined, use it to calculate members' local
         // positions.
         MemberPositions.Clear();
         for (int i = 0; i < Quantity; i++)
@@ -434,61 +493,6 @@ public class ScalableFormation : MonoBehaviour, IGizmos, IFormation
             float y = -(row * Density.y);
             MemberPositions.Add(new Vector2(x, y));
         }
-    }
-
-
-    /// <summary>
-    /// Removes all existing members from the formation by destroying their associated
-    /// GameObjects and clearing the member list.
-    /// </summary>
-    private void ClearMembers()
-    {
-        if (Members.Count == 0) return;
-        foreach (GameObject member in Members)
-        {
-            Destroy(member);
-        }
-        Members.Clear();
-    }
-    
-    /// <summary>
-    /// Instantiates and places members of the formation based on predefined positions.
-    /// This method iterates through all calculated position offsets and creates
-    /// individual formation members at those positions.
-    /// </summary>
-    private void GenerateMembers()
-    {
-        foreach (Vector2 positionOffset in MemberPositions)
-        {
-            GenerateMember(positionOffset);
-        }
-    }
-    
-    /// <summary>
-    /// Creates and adds a new member to the formation at the specified local position.
-    /// The instantiated member's process mode is disabled to prevent unwanted behavior,
-    /// such as automatic movement, making it appropriate for static formation positioning.
-    /// </summary>
-    /// <param name="positionOffset">The local position at which the member is placed
-    /// within the formation.</param>
-    private void GenerateMember(Vector2 positionOffset)
-    {
-        Quaternion memberRotation = Quaternion.identity;
-        
-        if (_parentAgent != null)
-        {
-            // Parent agent marks formation forward, so created members must align with
-            // _parentAgent's forward direction.
-            float angle = Vector2.SignedAngle(Vector2.up, _parentAgent.Forward);
-            memberRotation = Quaternion.Euler(0, 0, angle);
-        }
-        
-        GameObject member = Instantiate(
-            memberPrefab, 
-            transform.TransformPoint(positionOffset),
-            memberRotation);
-        member.transform.parent = transform;
-        Members.Add(member);
     }
     
 #if UNITY_EDITOR

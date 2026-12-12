@@ -6,9 +6,9 @@ using UnityEngine;
 namespace Editor
 { 
 [CustomEditor(typeof(GroupPattern))]
-public class DrawFormationPattern : UnityEditor.Editor
+public class DrawFormationPattern: UnityEditor.Editor
 {
-    private readonly List<Vector2> positionHandles = new();
+    private readonly List<Vector2> _positionHandles = new();
     
     private void OnSceneGUI()
     {
@@ -19,17 +19,17 @@ public class DrawFormationPattern : UnityEditor.Editor
         
         EditorGUI.BeginChangeCheck();
         
-        positionHandles.Clear();
+        _positionHandles.Clear();
         for (int i=0; i < pattern.positions.Offsets.Length; i++)
         {
             Handles.color = pattern.GizmosColor;
             // Draw handle to place the offset marker visually.
-            positionHandles.Add(Handles.PositionHandle(
+            _positionHandles.Add(Handles.PositionHandle(
                 pattern.transform.TransformPoint(pattern.positions.Offsets[i]),
                 Quaternion.identity));
             // Highlight the handle with a circle.
             Handles.DrawWireDisc(
-                positionHandles[i], 
+                _positionHandles[i], 
                 Vector3.forward, 
                 0.1f);
             // Show the handle number.
@@ -47,10 +47,10 @@ public class DrawFormationPattern : UnityEditor.Editor
         {
             Undo.RecordObject(pattern, "Changed formation pattern.");
             // Update the offsets with the changes in the handles.
-            for (int i = 0; i < positionHandles.Count; i++)
+            for (int i = 0; i < _positionHandles.Count; i++)
             {
                 pattern.positions.Offsets[i] = 
-                    pattern.transform.InverseTransformPoint(positionHandles[i]);
+                    pattern.transform.InverseTransformPoint(_positionHandles[i]);
             }
             // Force inspector update.
             EditorUtility.SetDirty(pattern);

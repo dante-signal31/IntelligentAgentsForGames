@@ -104,9 +104,9 @@ public class ScalableFormationTests
         _target.Enabled = true;
         _target.TargetPosition = _position2.position;
         _scalableFormationGameObject.transform.position = _position1.position;
-        _usherScalableFormationAgent.MaximumSpeed = 2.0f;
+        _usherScalableFormationAgent.MaximumSpeed = 5.0f;
         _usherScalableFormationAgent.StopSpeed = 0.1f;
-        _usherScalableFormationAgent.MaximumRotationalSpeed = 360f;
+        _usherScalableFormationAgent.MaximumRotationalSpeed = 720f;
         _usherScalableFormationAgent.StopRotationThreshold = 1f;
         _seekSteeringBehavior.Target = _target.gameObject;
         _seekSteeringBehavior.ArrivalDistance = 0.3f;
@@ -127,7 +127,7 @@ public class ScalableFormationTests
         _target.transform.position = _position3.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(10f);
+        yield return new WaitForSeconds(5f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position3.transform.position) < 0.5f);
@@ -152,9 +152,9 @@ public class ScalableFormationTests
         _target.Enabled = true;
         _target.TargetPosition = _position2.position;
         _scalableFormationGameObject.transform.position = _position1.position;
-        _usherScalableFormationAgent.MaximumSpeed = 2.0f;
+        _usherScalableFormationAgent.MaximumSpeed = 5.0f;
         _usherScalableFormationAgent.StopSpeed = 0.1f;
-        _usherScalableFormationAgent.MaximumRotationalSpeed = 360f;
+        _usherScalableFormationAgent.MaximumRotationalSpeed = 720f;
         _usherScalableFormationAgent.StopRotationThreshold = 1f;
         _seekSteeringBehavior.Target = _target.gameObject;
         _seekSteeringBehavior.ArrivalDistance = 0.3f;
@@ -174,7 +174,7 @@ public class ScalableFormationTests
         _target.transform.position = _position3.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(15f);
+        yield return new WaitForSeconds(11f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position3.transform.position) < 0.5f);
@@ -183,7 +183,7 @@ public class ScalableFormationTests
         _target.transform.position = _position4.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(12f);
+        yield return new WaitForSeconds(17f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position4.transform.position) < 0.5f);
@@ -247,9 +247,9 @@ public class ScalableFormationTests
         _target.Enabled = true;
         _target.TargetPosition = _position3.position;
         _scalableFormationGameObject.transform.position = _position4.position;
-        _usherScalableFormationAgent.MaximumSpeed = 2.0f;
+        _usherScalableFormationAgent.MaximumSpeed = 5.0f;
         _usherScalableFormationAgent.StopSpeed = 0.1f;
-        _usherScalableFormationAgent.MaximumRotationalSpeed = 360f;
+        _usherScalableFormationAgent.MaximumRotationalSpeed = 720f;
         _usherScalableFormationAgent.StopRotationThreshold = 1f;
         _seekSteeringBehavior.Target = _target.gameObject;
         _seekSteeringBehavior.ArrivalDistance = 0.3f;
@@ -260,7 +260,7 @@ public class ScalableFormationTests
 
         // Start test.
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(12f);
+        yield return new WaitForSeconds(14f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position3.transform.position) < 0.5f);
@@ -269,7 +269,7 @@ public class ScalableFormationTests
         _target.transform.position = _position2.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(15f);
+        yield return new WaitForSeconds(13f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position2.transform.position) < 0.5f);
@@ -278,7 +278,7 @@ public class ScalableFormationTests
         _target.transform.position = _position1.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(10f);
+        yield return new WaitForSeconds(7f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position1.transform.position) < 0.5f);
@@ -294,9 +294,9 @@ public class ScalableFormationTests
         _target.Enabled = true;
         _target.TargetPosition = _position2.position;
         _scalableFormationGameObject.transform.position = _position1.position;
-        _usherScalableFormationAgent.MaximumSpeed = 2.0f;
+        _usherScalableFormationAgent.MaximumSpeed = 5.0f;
         _usherScalableFormationAgent.StopSpeed = 0.1f;
-        _usherScalableFormationAgent.MaximumRotationalSpeed = 360f;
+        _usherScalableFormationAgent.MaximumRotationalSpeed = 720f;
         _usherScalableFormationAgent.StopRotationThreshold = 1f;
         _seekSteeringBehavior.Target = _target.gameObject;
         _seekSteeringBehavior.ArrivalDistance = 0.3f;
@@ -362,9 +362,9 @@ public class ScalableFormationTests
         _target.Enabled = true;
         _target.TargetPosition = _position2.position;
         _scalableFormationGameObject.transform.position = _position1.position;
-        _usherScalableFormationAgent.MaximumSpeed = 2.0f;
+        _usherScalableFormationAgent.MaximumSpeed = 5.0f;
         _usherScalableFormationAgent.StopSpeed = 0.1f;
-        _usherScalableFormationAgent.MaximumRotationalSpeed = 360f;
+        _usherScalableFormationAgent.MaximumRotationalSpeed = 720f;
         _usherScalableFormationAgent.StopRotationThreshold = 1f;
         _seekSteeringBehavior.Target = _target.gameObject;
         _seekSteeringBehavior.ArrivalDistance = 0.3f;
@@ -397,7 +397,7 @@ public class ScalableFormationTests
         _target.transform.position = _position3.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(15f);
+        yield return new WaitForSeconds(11f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position3.transform.position) < 0.5f);
@@ -414,7 +414,7 @@ public class ScalableFormationTests
         _target.transform.position = _position4.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(11f);
+        yield return new WaitForSeconds(17f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position4.transform.position) < 0.5f);
@@ -430,9 +430,9 @@ public class ScalableFormationTests
         _target.Enabled = true;
         _target.TargetPosition = _position2.position;
         _scalableFormationGameObject.transform.position = _position1.position;
-        _usherScalableFormationAgent.MaximumSpeed = 2.0f;
+        _usherScalableFormationAgent.MaximumSpeed = 5.0f;
         _usherScalableFormationAgent.StopSpeed = 0.1f;
-        _usherScalableFormationAgent.MaximumRotationalSpeed = 360f;
+        _usherScalableFormationAgent.MaximumRotationalSpeed = 720f;
         _usherScalableFormationAgent.StopRotationThreshold = 1f;
         _seekSteeringBehavior.Target = _target.gameObject;
         _seekSteeringBehavior.ArrivalDistance = 0.3f;
@@ -465,7 +465,7 @@ public class ScalableFormationTests
         _target.transform.position = _position3.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(15f);
+        yield return new WaitForSeconds(10f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position3.transform.position) < 0.5f);
@@ -482,7 +482,7 @@ public class ScalableFormationTests
         _target.transform.position = _position4.transform.position;
 
         // Assert that formation reached its target.
-        yield return new WaitForSeconds(11f);
+        yield return new WaitForSeconds(17f);
         Assert.True(Vector2.Distance(
             _scalableFormationGameObject.transform.position,
             _position4.transform.position) < 0.5f);

@@ -19,7 +19,7 @@ public class FormationObstacleManager: MonoBehaviour
 {
     [Header("CONFIGURATION:")]
     [Tooltip("Our agents radius.")]
-    [SerializeField] private float obstacleDetectionRadius = 50.0f;
+    [SerializeField] private float obstacleDetectionRadius = 0.5f;
     [Tooltip("Layer where our obstacles are.")]
     [SerializeField] private LayerMask obstaclesLayers;
     [Tooltip("Time to let pass between checks for obstacles.")]
@@ -89,7 +89,43 @@ public class FormationObstacleManager: MonoBehaviour
     {
         _waitingForDetectionCooldownTimeout = false;
     }
-
+    
+    private void FixedUpdate()
+    {
+        // We are using a shape cast to check for obstacles, and that is a heavy load. So,
+        // we'd better not do it every frame. 
+        if (_waitingForDetectionCooldownTimeout) return;
+        
+        // To avoid members trying to follow ushers while they are inside obstacles.
+        // Those members are redirected to the main formation target. As soon as their 
+        // respective ushers are outside the obstacle, they are redirected to ushers
+        // again.
+        HashSet<int> positionsInsideObstacles = GetFormationPositionsInsideObstacles();
+        
+        HashSet<int> positionsJustEnteredObstacles = 
+            positionsInsideObstacles
+                .Except(_formationPositionsInsideObstacles)
+                .ToHashSet();
+        HashSet<int> positionJustLeftObstacles =
+            _formationPositionsInsideObstacles
+                .Except(positionsInsideObstacles)
+                .ToHashSet();
+        
+        _formationPositionsInsideObstacles = positionsInsideObstacles;
+        
+        if (positionsJustEnteredObstacles.Count > 0)
+        {
+            RedirectAgentsToFormationTarget(positionsJustEnteredObstacles);
+        }
+        
+        if (positionJustLeftObstacles.Count > 0)
+        {
+            RedirectAgentsToUshers(positionJustLeftObstacles);
+        }
+        
+        StartDetectionCooldownTimer();
+    }
+    
     /// <summary>
     /// Identifies the positions of the formation pattern offsets that are currently
     /// located inside obstacles. This method checks the spatial location of each
@@ -114,7 +150,7 @@ public class FormationObstacleManager: MonoBehaviour
         }
         return formationPositionsInsideObstacles;
     }
-
+    
     /// <summary>
     /// Redirects the specified formation agents to target the main formation target.
     /// This method assigns the main formation target to the agents indicated by the
@@ -159,42 +195,6 @@ public class FormationObstacleManager: MonoBehaviour
                 agentTargeter.Target = _formationUshers.Members[agentIndex];
             }
         }
-    }
-
-    private void FixedUpdate()
-    {
-        // We are using a shape cast to check for obstacles, and that is a heavy load. So,
-        // we'd better not do it every frame. 
-        if (_waitingForDetectionCooldownTimeout) return;
-        
-        // To avoid members trying to follow ushers while they are inside obstacles.
-        // Those members are redirected to the main formation target. As soon as their 
-        // respective ushers are outside the obstacle, they are redirected to ushers
-        // again.
-        HashSet<int> positionsInsideObstacles = GetFormationPositionsInsideObstacles();
-        
-        HashSet<int> positionsJustEnteredObstacles = 
-            positionsInsideObstacles
-                .Except(_formationPositionsInsideObstacles)
-                .ToHashSet();
-        HashSet<int> positionJustLeftObstacles =
-            _formationPositionsInsideObstacles
-                .Except(positionsInsideObstacles)
-                .ToHashSet();
-        
-        _formationPositionsInsideObstacles = positionsInsideObstacles;
-        
-        if (positionsJustEnteredObstacles.Count > 0)
-        {
-            RedirectAgentsToFormationTarget(positionsJustEnteredObstacles);
-        }
-        
-        if (positionJustLeftObstacles.Count > 0)
-        {
-            RedirectAgentsToUshers(positionJustLeftObstacles);
-        }
-        
-        StartDetectionCooldownTimer();
     }
 }
 }

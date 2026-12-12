@@ -64,7 +64,7 @@ public class TwoLevelFormationTests
 
         if (_twoLevelFormationGameObject == null)
         {
-            _twoLevelFormationGameObject = GameObject.Find("UsherWaiterFormationAgent");
+            _twoLevelFormationGameObject = GameObject.Find("TwoLevelUsherWaiterFormationAgent");
             _twoLevelFormationGameObject.SetActive(false);
         }
 

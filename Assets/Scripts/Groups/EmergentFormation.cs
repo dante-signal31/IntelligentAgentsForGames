@@ -147,15 +147,6 @@ public class EmergentFormation : MonoBehaviour
         _loopDetectionCooldownTimer.Stop();
         _loopDetectionCooldownTimer.Start();
     }
-
-    private void Start()
-    {
-        GameObject[] groupNodes = GameObject.FindGameObjectsWithTag(formationGroupName);
-        _groupMembers = new List<GameObject>(groupNodes.ToArray());
-        _cleanAreaChecker = new CleanAreaChecker(
-            cleanAreaRadius, 
-            notCleanLayers);
-    }
     
     /// <summary>
     /// Resets the number of formation attempts made for finding a suitable partner
@@ -171,69 +162,21 @@ public class EmergentFormation : MonoBehaviour
     {
         _formationAttempts = 0;
     }
-    
-    /// <summary>
-    /// <p>Vanilla algorithm has a weak point. There is a small chance that three members 
-    /// (or more) partner to follow each other, forming a loop apart from the main
-    /// formation. So, the main formation can go away while these other members chase
-    /// each other endlessly. This problem is inherent to a simple behavior where a
-    /// formation member just follows another member.</p>
-    /// 
-    /// <p>A more complex behavior could be used to avoid this problem, running graph
-    /// searches to check that following Partner references up in the 
-    /// graph until you eventually reach the formation leader. If a formation leader
-    /// cannot be reached, then a member can assume that it is in a loop and can run
-    /// a new search for a new partner to break the loop and join the main formation.</p>
-    ///
-    /// <p>This method runs a recursive check to see if we are in a loop.</p>
-    /// <param name="currentLoopDetectionCalls">Current number of steps in the
-    /// recursive callstack.</param>
-    /// <returns>True if we are in a loop detached from the leader.
-    /// False instead.</returns>
-    /// </summary>
-    private bool WeAreInALoop(
-        ref HashSet<GameObject> loopMembers, 
-        int currentLoopDetectionCalls = 0)
-    {
-        // Recursive calls are very expensive. So we should avoid use them in every frame.
-        // Instead, we should use a cooldown timer to check if we are in a loop only every
-        // _loopDetectionCooldown seconds.
-        // So, if we are in a cooldown, then we return the cached result.
-        if (_waitingForLoopDetectionCooldownTimeout) return _loopDetected;
-        
-        // If we don't have a partner, then we are not in a loop.
-        if (Partner == null) return false;
-        
-        // If our current partner is the leader, then we are not in a loop.
-        if (PartnerIsLeader) return false;
-        
-        // If we have visited before this member, then we are in a loop.
-        if (loopMembers.Contains(_ownAgent.gameObject)) return true;
-        
-        // Maximum recursion deep would be If we were in a loop composed of all group
-        // members, except the leader (extremely odd situation, but theoretically
-        // possible). This would end in endless recursion calls, so we break from it.
-        if (currentLoopDetectionCalls > _groupMembers.Count - 1) return true;
-        
-        // If our partner is not the leader, and we have not reached maximum recursion
-        // depth, then we continue checking with from our current partner.
-        loopMembers.Add(_ownAgent.gameObject);
-        _loopDetected = 
-            _partnerEmergentFormation.WeAreInALoop(
-                ref loopMembers, 
-                ++currentLoopDetectionCalls);
-        
-        // After our check, start a cooldown timer to wait until the new check.
-        StartLoopDetectionCooldownTimer();
-        
-        return _loopDetected;
-    }
 
+    private void Start()
+    {
+        GameObject[] groupNodes = GameObject.FindGameObjectsWithTag(formationGroupName);
+        _groupMembers = new List<GameObject>(groupNodes.ToArray());
+        _cleanAreaChecker = new CleanAreaChecker(
+            cleanAreaRadius, 
+            notCleanLayers);
+    }
+    
     private void FixedUpdate()
     {
         _loopMembers.Clear();
         
-        if (_partner != null)
+        if (Partner != null)
         {
             
             // If we have a suitable formation partner, then check we can still use the
@@ -272,7 +215,7 @@ public class EmergentFormation : MonoBehaviour
         // From my experiments it seems that loops are solved sooner if groupMembers
         // list is shuffled.
         List<GameObject> shuffledGroupMembers = _groupMembers
-            .OrderBy(x => Random.value)
+            .OrderBy(_ => Random.value)
             .ToList();
         foreach (GameObject member in shuffledGroupMembers)
         {
@@ -304,6 +247,65 @@ public class EmergentFormation : MonoBehaviour
         }
 
         _formationAttempts++;
+    }
+    
+    /// <summary>
+    /// <p>Vanilla algorithm has a weak point. There is a small chance that three members 
+    /// (or more) partner to follow each other, forming a loop apart from the main
+    /// formation. So, the main formation can go away while these other members chase
+    /// each other endlessly. This problem is inherent to a simple behavior where a
+    /// formation member just follows another member.</p>
+    /// 
+    /// <p>A more complex behavior could be used to avoid this problem, running graph
+    /// searches to check that following Partner references up in the 
+    /// graph until you eventually reach the formation leader. If a formation leader
+    /// cannot be reached, then a member can assume that it is in a loop and can run
+    /// a new search for a new partner to break the loop and join the main formation.</p>
+    ///
+    /// <p>This method runs a recursive check to see if we are in a loop.</p>
+    /// <param name="loopMembers">Array to store the members that follow this
+    /// agent.</param>
+    /// <param name="currentLoopDetectionCalls">Current number of steps in the
+    /// recursive callstack.</param>
+    /// <returns>True if we are in a loop detached from the leader.
+    /// False instead.</returns>
+    /// </summary>
+    private bool WeAreInALoop(
+        ref HashSet<GameObject> loopMembers, 
+        int currentLoopDetectionCalls = 0)
+    {
+        // Recursive calls are very expensive. So we should avoid use them in every frame.
+        // Instead, we should use a cooldown timer to check if we are in a loop only every
+        // _loopDetectionCooldown seconds.
+        // So, if we are in a cooldown, then we return the cached result.
+        if (_waitingForLoopDetectionCooldownTimeout) return _loopDetected;
+        
+        // If we don't have a partner, then we are not in a loop.
+        if (Partner == null) return false;
+        
+        // If our current partner is the leader, then we are not in a loop.
+        if (PartnerIsLeader) return false;
+        
+        // If we have visited before this member, then we are in a loop.
+        if (loopMembers.Contains(_ownAgent.gameObject)) return true;
+        
+        // Maximum recursion deep would be if we were in a loop composed of all group
+        // members, except the leader (extremely odd situation, but theoretically
+        // possible). This would end in endless recursion calls, so we break from it.
+        if (currentLoopDetectionCalls > _groupMembers.Count - 1) return true;
+        
+        // If our partner is not the leader, and we have not reached maximum recursion
+        // depth, then we continue checking with from our current partner.
+        loopMembers.Add(_ownAgent.gameObject);
+        _loopDetected = 
+            _partnerEmergentFormation.WeAreInALoop(
+                ref loopMembers, 
+                ++currentLoopDetectionCalls);
+        
+        // After our check, start a cooldown timer to wait until the new check.
+        StartLoopDetectionCooldownTimer();
+        
+        return _loopDetected;
     }
 }
 }

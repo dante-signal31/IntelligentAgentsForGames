@@ -1,5 +1,4 @@
-﻿using System;
-using Groups;
+﻿using Groups;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
