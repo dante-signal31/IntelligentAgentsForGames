@@ -141,22 +141,6 @@ public class UsherFormationAgent: AgentMover, IGizmos
         rightHinge.useMotor = false;
         leftHinge.useMotor = false;
     }
-
-    /// <summary>
-    /// Set hinge rotational speed.
-    /// </summary>
-    /// <param name="hinge">Hinge to set.</param>
-    /// <param name="speed">New rotational speed.</param>
-    private void SetHingeRotationalSpeed(HingeJoint2D hinge, float speed)
-    {
-        // You cannot set the motor speed directly. You must set the motor and then
-        // reassign that motor.
-        // Got from:
-        // https://discussions.unity.com/t/hinge-joint-2d-change-motor-speed/627212/4
-        JointMotor2D motor = hinge.motor;
-        motor.motorSpeed = speed;
-        hinge.motor = motor;
-    }
     
     protected override void FixedUpdate()
     {
@@ -221,8 +205,7 @@ public class UsherFormationAgent: AgentMover, IGizmos
         rigidBody.angularVelocity = 0;
         rigidBody.linearVelocity = direction;
     }
-
-
+    
     /// <summary>
     /// Rotate the agent clockwise based on the specified direction vector, using
     /// right hinge as axis.
@@ -290,6 +273,22 @@ public class UsherFormationAgent: AgentMover, IGizmos
         _engagedHinge.useConnectedAnchor = false;
         _engagedHinge.useMotor = false;
         _engagedHinge = null;
+    }
+    
+    /// <summary>
+    /// Set hinge rotational speed.
+    /// </summary>
+    /// <param name="hinge">Hinge to set.</param>
+    /// <param name="speed">New rotational speed.</param>
+    private void SetHingeRotationalSpeed(HingeJoint2D hinge, float speed)
+    {
+        // You cannot set the motor speed directly. You must set the motor and then
+        // reassign that motor.
+        // Got from:
+        // https://discussions.unity.com/t/hinge-joint-2d-change-motor-speed/627212/4
+        JointMotor2D motor = hinge.motor;
+        motor.motorSpeed = speed;
+        hinge.motor = motor;
     }
     
 #if UNITY_EDITOR
