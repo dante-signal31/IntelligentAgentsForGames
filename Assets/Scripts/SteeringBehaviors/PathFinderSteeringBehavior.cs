@@ -108,7 +108,7 @@ public class PathFinderSteeringBehavior: SteeringBehavior, IGizmos
         
         // Update pathfinding.
         PathData newPath = _graphPathFinder.FindPath(newTargetPosition);
-        if (newPath == null) return;
+        if (newPath == null) { _calculatingPath = false; return; }
         _currentPath.UpdatePathData(newPath);
         pathFollowingSteeringBehavior.FollowPath = _currentPath;
         
